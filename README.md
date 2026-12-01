@@ -5,6 +5,43 @@ Profile: Python, FastAPI/Django, React, GraphQL/Apollo, LLM apps, MCP servers, A
 
 ---
 
+## 0. Fresh setup (new machine / new person) – start here
+
+Needs: Windows, Python 3.10+, Git, Google Chrome.
+
+```powershell
+# 1. Get this repo
+git clone https://github.com/saitarunx/aijobhunt.git D:\AI\job-hunt
+cd D:\AI\job-hunt
+
+# 2. Job finder
+pip install -U python-jobspy pandas
+python find_jobs.py                     # first run, creates new_jobs_<date>.csv
+
+# 3. Download the LinkedIn bot (separate open-source project, NOT stored in this repo)
+git clone --depth 1 https://github.com/GodsScion/Auto_job_applier_linkedIn.git linkedin-bot
+
+# 4. Apply our search + safety settings to it
+Copy-Item bot-config\search.py, bot-config\settings.py linkedin-bot\config\ -Force
+
+# 5. Install the bot's dependencies
+cd linkedin-bot
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Then:
+- Fill in **your own** details in `linkedin-bot/config/personals.py`, `questions.py`, `secrets.py` (see section 2). These stay on your PC – `linkedin-bot/` is git-ignored on purpose.
+- Schedule the daily finder (optional):
+  ```powershell
+  $a = New-ScheduledTaskAction -Execute (Get-Command python).Source -Argument "find_jobs.py" -WorkingDirectory "D:\AI\job-hunt"
+  Register-ScheduledTask -TaskName "JobHunt-Daily" -Action $a -Trigger (New-ScheduledTaskTrigger -Daily -At 8:00am) -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable)
+  ```
+
+**What's in git vs. not:** code, README and `bot-config/` are in git. Job CSVs (regenerated daily) and `linkedin-bot/` (third-party code + your password/personal data) are **not**.
+
+---
+
 ## 1. What's in this folder
 
 | Path | What it does | Status |
@@ -12,6 +49,7 @@ Profile: Python, FastAPI/Django, React, GraphQL/Apollo, LLM apps, MCP servers, A
 | `find_jobs.py` | Scrapes LinkedIn + Indeed + Naukri (India), scores each job against your skills, saves **only new** matches | ✅ Working, scheduled daily 8am |
 | `new_jobs_YYYY-MM-DD.csv` | Today's new matches, best score first | Created each run |
 | `all_jobs.csv` | Every job ever seen (so you never see one twice) | Grows each run |
+| `bot-config/` | Our edited `search.py` + `settings.py` for the LinkedIn bot (no personal data) | ✅ In git |
 | `linkedin-bot/` | Open-source LinkedIn Easy Apply bot ([GodsScion/Auto_job_applier_linkedIn](https://github.com/GodsScion/Auto_job_applier_linkedIn)) | ⚠️ Configured, deps not installed, personal data not filled |
 
 ### How the job finder scores jobs
