@@ -1,0 +1,5 @@
+# daily scrape output
+*.csv
+__pycache__/
+# third-party bot: has its own repo and will hold your password + personal data
+linkedin-bot/
